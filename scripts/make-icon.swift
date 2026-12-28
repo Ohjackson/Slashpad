@@ -13,7 +13,7 @@ func roundedRect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CG
 
 /// Drawn on a 1024pt canvas (macOS icon grid: 824pt body, 100pt margin for the shadow).
 func drawIcon() {
-    // Body: graphite, with the standard drop shadow.
+    // Body: indigo, with the standard drop shadow.
     let body = roundedRect(100, 100, 824, 824, 185)
     NSGraphicsContext.saveGraphicsState()
     let shadow = NSShadow()
@@ -21,29 +21,36 @@ func drawIcon() {
     shadow.shadowBlurRadius = 28
     shadow.shadowOffset = NSSize(width: 0, height: -12)
     shadow.set()
-    color(0x2E2E31).setFill()
+    color(0x3A3FD8).setFill()
     body.fill()
     NSGraphicsContext.restoreGraphicsState()
-    NSGradient(starting: color(0x4A4A4F), ending: color(0x242426))!.draw(in: body, angle: -90)
+    NSGradient(starting: color(0x6C7BFF), ending: color(0x3A3FD8))!.draw(in: body, angle: -90)
 
-    // White card.
+    // Speech bubble.
+    let bubble = roundedRect(236, 318, 552, 440, 130)
+    let tail = NSBezierPath()
+    tail.move(to: NSPoint(x: 330, y: 380))
+    tail.line(to: NSPoint(x: 318, y: 226))
+    tail.line(to: NSPoint(x: 500, y: 330))
+    tail.close()
+    bubble.append(tail)
     NSGraphicsContext.saveGraphicsState()
-    let cardShadow = NSShadow()
-    cardShadow.shadowColor = color(0x000000, 0.35)
-    cardShadow.shadowBlurRadius = 20
-    cardShadow.shadowOffset = NSSize(width: 0, height: -8)
-    cardShadow.set()
-    color(0xFAFAFC).setFill()
-    roundedRect(262, 236, 500, 560, 48).fill()
+    let bubbleShadow = NSShadow()
+    bubbleShadow.shadowColor = color(0x14186B, 0.35)
+    bubbleShadow.shadowBlurRadius = 24
+    bubbleShadow.shadowOffset = NSSize(width: 0, height: -10)
+    bubbleShadow.set()
+    color(0xFFFFFF).setFill()
+    bubble.fill()
     NSGraphicsContext.restoreGraphicsState()
 
     // The slash.
     let slash = NSBezierPath()
-    slash.move(to: NSPoint(x: 432, y: 372))
-    slash.line(to: NSPoint(x: 592, y: 660))
-    slash.lineWidth = 74
+    slash.move(to: NSPoint(x: 446, y: 428))
+    slash.line(to: NSPoint(x: 578, y: 648))
+    slash.lineWidth = 78
     slash.lineCapStyle = .round
-    color(0x242426).setStroke()
+    color(0x3F45DD).setStroke()
     slash.stroke()
 }
 
