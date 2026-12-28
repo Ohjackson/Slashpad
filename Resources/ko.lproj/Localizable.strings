@@ -1,0 +1,164 @@
+/* General */
+"System" = "시스템";
+"Light" = "라이트";
+"Dark" = "다크";
+
+/* Conversations */
+"New conversation" = "새 대화";
+"Today" = "오늘";
+"Yesterday" = "어제";
+"Previous 7 days" = "지난 7일";
+"Earlier" = "이전";
+"Answer briefly in the user's language. The user is on a Mac, so give commands that work on macOS. Put commands and code in code blocks." = "사용자의 언어로 간결하게 답하세요. 사용자는 맥을 쓰므로 macOS에서 되는 명령어를 알려 주세요. 명령어와 코드는 코드 블록으로 쓰세요.";
+"No answer" = "답변 없음";
+"Stopped" = "중지됨";
+"[Result truncated]" = "[결과가 잘렸습니다]";
+
+/* Ollama */
+"Ollama isn't running" = "Ollama가 꺼져 있습니다";
+"The model %@ isn't installed" = "%@ 모델이 설치되어 있지 않습니다";
+"Ollama took too long to answer" = "Ollama 응답 시간이 초과되었습니다";
+"Ollama error: %@" = "Ollama 오류: %@";
+"Couldn't read Ollama's response" = "Ollama의 응답을 읽을 수 없습니다";
+
+/* MCP */
+"Enter a server URL that starts with https://" = "https://로 시작하는 서버 주소를 입력하세요";
+"Your sign-in expired. Reconnect in Settings" = "로그인이 만료되었습니다. 설정에서 다시 연결하세요";
+"The server responded with an error (%lld)" = "서버가 오류를 반환했습니다 (%lld)";
+"Couldn't read the server's response" = "서버의 응답을 읽을 수 없습니다";
+"Sign-in failed: %@" = "로그인 실패: %@";
+"The server took too long to answer" = "서버 응답 시간이 초과되었습니다";
+"Sign-in timed out. Please connect again" = "로그인 시간이 초과되었습니다. 다시 연결해 주세요";
+"The server stopped" = "서버가 종료되었습니다";
+"The server stopped: %@" = "서버가 종료되었습니다: %@";
+"The server refused the request" = "서버가 요청을 거부했습니다";
+"Couldn't find the server's sign-in details" = "서버의 로그인 정보를 찾을 수 없습니다";
+"This server doesn't support PKCE (S256) sign-in" = "이 서버는 PKCE(S256) 로그인을 지원하지 않습니다";
+"This server doesn't let apps register themselves, so Slashpad can't connect" = "이 서버는 앱 자동 등록을 허용하지 않아 Slashpad를 연결할 수 없습니다";
+"The server's sign-in address isn't a secure web address (https)" = "서버의 로그인 주소가 안전한 웹 주소(https)가 아닙니다";
+"no client_id" = "client_id 없음";
+"Couldn't build the sign-in URL" = "로그인 주소를 만들 수 없습니다";
+"unexpected response" = "예상하지 못한 응답";
+"no access_token" = "access_token 없음";
+"Connected. You can close this window and go back to Slashpad." = "연결되었습니다. 이 창을 닫고 Slashpad로 돌아가세요.";
+
+/* Windows and menus */
+"Ask anything" = "무엇이든 물어보세요";
+"Ask a follow-up" = "이어서 질문하기";
+"Send" = "보내기";
+"Stop" = "중지";
+"Conversations" = "대화 목록";
+"Conversation" = "대화";
+"Settings" = "설정";
+"Settings…" = "설정…";
+"Open desktop window" = "데스크톱 열기";
+"Open/Close" = "열기/닫기";
+"Model" = "모델";
+"Unload the model from memory" = "모델 메모리에서 내리기";
+"Launch at login" = "로그인 시 실행";
+"Couldn't change the login item" = "로그인 항목을 바꿀 수 없습니다";
+"Quit" = "종료";
+"About Slashpad" = "Slashpad에 관하여";
+"Hide Slashpad" = "Slashpad 가리기";
+"File" = "파일";
+"Close" = "닫기";
+"Edit" = "편집";
+"Undo" = "실행 취소";
+"Redo" = "실행 복귀";
+"Cut" = "오려두기";
+"Copy" = "복사";
+"Paste" = "붙여넣기";
+"Select All" = "전체 선택";
+"Window" = "윈도우";
+"Minimize" = "최소화";
+"Zoom" = "확대/축소";
+"Copy last answer" = "마지막 답변 복사";
+"Copy code" = "코드 복사";
+"Copied" = "복사됨";
+
+/* Desktop window */
+"Search" = "검색";
+"Search conversations" = "대화 검색";
+"Rename" = "이름 바꾸기";
+"Rename…" = "이름 바꾸기…";
+"Rename conversation" = "대화 이름 바꾸기";
+"Name" = "이름";
+"Cancel" = "취소";
+"Delete" = "삭제";
+"Delete…" = "삭제…";
+"Delete this conversation?" = "이 대화를 삭제할까요?";
+"This can't be undone." = "삭제하면 되돌릴 수 없습니다.";
+"Attach image" = "이미지 첨부";
+"Attached image" = "첨부한 이미지";
+"Remove image" = "이미지 빼기";
+"This model can't see images" = "이 모델은 이미지를 볼 수 없습니다";
+"This model can't see images. Remove them or pick another model." = "이 모델은 이미지를 볼 수 없습니다. 이미지를 빼거나 다른 모델을 고르세요.";
+"No models installed" = "설치된 모델이 없습니다";
+"In memory" = "메모리에 있음";
+"Not loaded" = "쉬는 중";
+"Loading" = "불러오는 중";
+
+/* Answers */
+"Thinking…" = "생각하는 중…";
+"Loading the model…" = "모델을 불러오는 중…";
+"Summarizing…" = "요약하는 중…";
+"Continued from a summary of the earlier conversation" = "이전 대화의 요약에서 이어지는 대화";
+"Context used" = "컨텍스트 사용량";
+"MCP tools" = "MCP 도구";
+"about %@" = "약 %@";
+"Continue in a new conversation" = "새 대화로 이어가기";
+"Start Ollama" = "Ollama 실행";
+"Try again" = "다시 시도";
+
+/* Tools */
+"Run this tool?" = "이 도구를 실행할까요?";
+"Allow" = "허용";
+"Always allow this tool" = "이 도구는 항상 허용";
+"Deny" = "거절";
+"Arguments" = "인자";
+"Result" = "결과";
+"Shows arguments and result" = "인자와 결과를 봅니다";
+"Waiting" = "대기 중";
+"Running" = "실행 중";
+"Done" = "완료";
+"Failed" = "실패";
+"Declined" = "거절됨";
+
+/* Settings */
+"General" = "일반";
+"Shortcut" = "단축키";
+"Type a shortcut… (Esc cancels)" = "단축키를 누르세요… (Esc 취소)";
+"Couldn't register %@. Choose another shortcut." = "%@ 단축키를 등록할 수 없습니다. 다른 조합을 고르세요.";
+"Appearance" = "테마";
+"Close the quick panel when clicking outside" = "바깥을 클릭하면 빠른 창 닫기";
+"Default model" = "기본 모델";
+"Context size" = "컨텍스트 크기";
+"System prompt" = "시스템 프롬프트";
+"Restore default" = "기본값으로 되돌리기";
+"Servers" = "서버";
+"MCP servers" = "MCP 서버";
+"MCP settings…" = "MCP 설정…";
+"No MCP servers yet" = "아직 MCP 서버가 없습니다";
+"Add a server" = "서버 추가";
+"Add" = "추가";
+"Type" = "종류";
+"URL" = "URL";
+"Server URL" = "서버 URL";
+"Local command" = "로컬 명령어";
+"Command" = "명령어";
+"The command runs on this Mac with your permissions. Only add commands you trust." = "이 명령어는 이 Mac에서 내 권한으로 실행됩니다. 믿을 수 있는 명령어만 추가하세요.";
+"Always allowed tools" = "항상 허용한 도구";
+"Revoke" = "허용 취소";
+"Delete this server?" = "이 서버를 삭제할까요?";
+"Its sign-in and always-allowed tools are removed too." = "로그인 정보와 항상 허용한 도구도 함께 지워집니다.";
+"Delete server" = "서버 삭제";
+"Tools: %lld" = "도구 %lld개";
+"Use in chat" = "대화에서 사용";
+"Disconnect" = "연결 해제";
+"Reconnect" = "다시 연결";
+"Disconnected" = "연결 안 됨";
+"Connecting…" = "연결 중…";
+"Connected" = "연결됨";
+"Sign-in needed" = "로그인 필요";
+
+"Message" = "메시지 입력";
