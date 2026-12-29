@@ -42,6 +42,8 @@ final class ChatEngineTests: XCTestCase {
         let system = try XCTUnwrap(f.engine.history(of: f.store.selected).first)
         XCTAssertEqual(system.role, "system")
         XCTAssertTrue(system.content.hasPrefix("Today is "))
+        XCTAssertFalse(system.content.contains(ChatEngine.toolNote))
+        XCTAssertTrue(f.engine.history(of: f.store.selected, offersTools: true)[0].content.contains(ChatEngine.toolNote))
     }
 
     func testReadOnlyToolRunsAndItsResultGoesBackToTheModel() async {

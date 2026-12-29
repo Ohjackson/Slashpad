@@ -46,7 +46,7 @@ final class Settings {
     static let contextSizes = [8192, 16384, 32768, 65536]
     static let defaultContextSize = 32768
     static var defaultSystemPrompt: String {
-        String(localized: "Answer briefly in the user's language. The user is on a Mac, so give commands that work on macOS. Put commands and code in code blocks.")
+        String(localized: "Answer briefly in the user's language. The user is on a Mac: when asked for a terminal command, give one that works on macOS, in a code block.")
     }
 
     @ObservationIgnored private let defaults: UserDefaults

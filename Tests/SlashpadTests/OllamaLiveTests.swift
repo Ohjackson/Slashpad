@@ -47,4 +47,39 @@ final class OllamaLiveTests: XCTestCase {
         XCTAssertTrue(f.messages.last?.content.contains("우유") == true)
         print("LIVE tool:", f.tools.calls.map(\.0), "→", f.messages.last?.content ?? "")
     }
+
+    /// The default prompt, in both languages, must not keep the model from really calling a tool.
+    func testDefaultPromptsStillCallTools() async throws {
+        let korean = try XCTUnwrap(NSDictionary(contentsOfFile: "Resources/ko.lproj/Localizable.strings")?[Settings.defaultSystemPrompt] as? String)
+        for (prompt, question) in [(korean, "내일 장보기 할 일 추가해줘"), (Settings.defaultSystemPrompt, "Add a todo: buy milk tomorrow")] {
+            let f = await fixture()
+            let tools = TodoTools()
+            f.engine.tools = tools
+            f.settings.systemPrompt = prompt
+            f.engine.send(question, in: f.id)
+            await f.engine.waitUntilIdle(f.id)
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd"
+            XCTAssertEqual(tools.added.count, 1, question)
+            XCTAssertEqual(tools.added.first?["due"]?.stringValue, formatter.string(from: Date().addingTimeInterval(86_400)), question)
+        }
+    }
+}
+
+@MainActor
+private final class TodoTools: ToolProviding {
+    private(set) var added: [JSONValue] = []
+
+    var availableTools: [ToolDescriptor] {
+        [ToolDescriptor(exposedName: "add_todo", serverID: UUID(), serverName: "Todos", toolName: "add_todo", description: "Add a todo",
+                        inputSchema: ["type": "object", "required": ["title"], "properties": [
+                            "title": ["type": "string"], "due": ["type": "string", "description": "YYYY-MM-DD"]]],
+                        isReadOnly: true)]
+    }
+
+    func call(_ tool: ToolDescriptor, arguments: JSONValue) async throws -> ToolOutput {
+        added.append(arguments)
+        return ToolOutput(text: "added")
+    }
 }

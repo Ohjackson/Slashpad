@@ -9,7 +9,7 @@
 "Yesterday" = "어제";
 "Previous 7 days" = "지난 7일";
 "Earlier" = "이전";
-"Answer briefly in the user's language. The user is on a Mac, so give commands that work on macOS. Put commands and code in code blocks." = "사용자의 언어로 간결하게 답하세요. 사용자는 맥을 쓰므로 macOS에서 되는 명령어를 알려 주세요. 명령어와 코드는 코드 블록으로 쓰세요.";
+"Answer briefly in the user's language. The user is on a Mac: when asked for a terminal command, give one that works on macOS, in a code block." = "사용자의 언어로 간결하게 답하세요. 사용자는 맥을 씁니다. 터미널 명령어를 물으면 macOS에서 되는 것을 코드 블록으로 알려 주세요.";
 "No answer" = "답변 없음";
 "Stopped" = "중지됨";
 "[Result truncated]" = "[결과가 잘렸습니다]";

@@ -241,7 +241,7 @@ final class ChatEngine {
     private func ask(_ id: UUID, _ run: Run, model: String, offered: [ToolDescriptor], think: Bool?) async throws -> [ToolCall] {
         try check(id, run)
         guard let conversation = store[id] else { throw CancellationError() }
-        let request = OllamaChatRequest(model: model, messages: history(of: conversation),
+        let request = OllamaChatRequest(model: model, messages: history(of: conversation, offersTools: !offered.isEmpty),
                                         tools: offered.map(\.ollamaValue), think: think, contextSize: settings.contextSize)
         let message = Message(role: .assistant, content: "", state: .streaming)
         run.messageID = message.id
@@ -341,8 +341,8 @@ final class ChatEngine {
     }
 
     /// The system prompt and every message, as Ollama wants them.
-    func history(of conversation: Conversation) -> [OllamaMessage] {
-        var system = [settings.systemPrompt, Self.dateNote(for: now())]
+    func history(of conversation: Conversation, offersTools: Bool = false) -> [OllamaMessage] {
+        var system = [settings.systemPrompt, Self.dateNote(for: now()), offersTools ? Self.toolNote : ""]
             .filter { !$0.isEmpty }.joined(separator: "\n\n")
         if let summary = conversation.summary {
             system += "\n\nSummary of the earlier conversation:\n" + summary
@@ -361,6 +361,12 @@ final class ChatEngine {
         }
         return messages
     }
+
+    /// Without this, a model asked for commands in code blocks may write a tool call as text and claim it is done.
+    static let toolNote = """
+        You have tools. When one of them can do what the user asks, call it. Never write a tool call as text or code, \
+        and never say something was done unless a tool did it.
+        """
 
     /// A model doesn't know the date, and small ones slip when counting weekdays, so the days are spelled out.
     static func dateNote(for date: Date, timeZone: TimeZone = .current) -> String {
