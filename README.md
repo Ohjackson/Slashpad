@@ -28,6 +28,7 @@ A model running on your own Mac is great for small questions: a command you half
 - **Global shortcut.** <kbd>⌘</kbd> <kbd>/</kbd> toggles the quick panel without switching apps. You can choose another shortcut in Settings.
 - **Newest answer first.** The input stays at the top and the latest answer sits right below it, so the panel starts small and grows downwards.
 - **Desktop window.** A regular chat window with your conversations, search, image attachments (for models that can see) and a model picker. Both windows share the same conversations.
+- **A prompt per conversation.** Every conversation follows the system prompt from Settings until you give it one of its own.
 - **Local only.** Slashpad talks to Ollama on `127.0.0.1:11434`. Nothing you type leaves your Mac, unless you connect an MCP server and one of its tools is used.
 - **MCP tools (optional).** Connect remote or local [MCP](https://modelcontextprotocol.io) servers. A tool that can change something asks before it runs. See [MCP servers](#mcp-servers).
 - **Context at a glance.** A small gauge shows how full the context window is. When it runs out, continue in a new conversation that starts from a summary.
