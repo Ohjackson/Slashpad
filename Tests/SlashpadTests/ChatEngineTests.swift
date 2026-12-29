@@ -163,6 +163,36 @@ final class ChatEngineTests: XCTestCase {
         XCTAssertEqual(f.store.history.count, 2)
     }
 
+    func testAConversationsOwnPromptReplacesTheDefault() async throws {
+        let f = Fixture()
+        f.settings.systemPrompt = "DEFAULT"
+        f.store.update(f.id) { $0.systemPrompt = "OWN" }
+        f.ollama.say("answer")
+        await run(f, "question")
+        let sent = f.engine.history(of: f.store.selected)[0].content
+        XCTAssertTrue(sent.hasPrefix("OWN\n\nToday is "))
+        XCTAssertFalse(sent.contains("DEFAULT"))
+
+        // Kept on disk, and by the conversation that continues this one.
+        f.store.flush()
+        XCTAssertEqual(ChatStore(url: f.url, settings: f.settings)[f.id]?.systemPrompt, "OWN")
+        f.ollama.say("summary")
+        await f.engine.continueInNewConversation(from: f.id)
+        XCTAssertEqual(f.store.selected.summary, "summary")
+        XCTAssertEqual(f.store.selected.systemPrompt, "OWN")
+
+        // Blank means the default.
+        f.store.update(f.id) { $0.systemPrompt = " \n" }
+        XCTAssertTrue(f.engine.history(of: f.store.selected)[0].content.hasPrefix("DEFAULT"))
+
+        // A new conversation starts with the default, also when it reuses the empty one.
+        f.store.newConversation()
+        XCTAssertNil(f.store.selected.systemPrompt)
+        f.store.update(f.id) { $0.systemPrompt = "OWN" }
+        f.store.newConversation()
+        XCTAssertNil(f.store.selected.systemPrompt)
+    }
+
     func testStoppingBeforeTheFirstReplyClearsTheLoadingState() async throws {
         let f = Fixture()
         f.ollama.add(.init(chunks: [], hangs: true))

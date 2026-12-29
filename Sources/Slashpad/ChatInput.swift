@@ -194,6 +194,83 @@ final class ChatInputTextView: NSTextView {
     }
 }
 
+/// A plain text editor with a placeholder. Unlike `TextEditor` it reports Hangul while it is being composed,
+/// so the placeholder makes way at once and closing the editor doesn't lose the last syllable.
+struct PromptTextView: NSViewRepresentable {
+    @Binding var text: String
+    var placeholder: String
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let textView = PromptNSTextView(frame: .zero)
+        textView.isRichText = false
+        textView.allowsUndo = true
+        textView.drawsBackground = false
+        textView.isAutomaticDashSubstitutionEnabled = false
+        textView.isAutomaticQuoteSubstitutionEnabled = false
+        textView.font = .systemFont(ofSize: 12)
+        textView.textColor = .labelColor
+        textView.textContainerInset = NSSize(width: 3, height: 7)
+        textView.isVerticallyResizable = true
+        textView.autoresizingMask = [.width]
+        textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        textView.textContainer?.widthTracksTextView = true
+        textView.setAccessibilityLabel(String(localized: "This conversation's system prompt"))
+
+        let scroll = NSScrollView()
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.documentView = textView
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        guard let textView = scroll.documentView as? PromptNSTextView else { return }
+        textView.placeholder = placeholder
+        textView.onChange = { text = $0 }
+        if textView.string != text {
+            if textView.hasMarkedText() { textView.inputContext?.discardMarkedText() }
+            textView.string = text
+        }
+        textView.needsDisplay = true
+    }
+}
+
+final class PromptNSTextView: NSTextView {
+    var placeholder = ""
+    var onChange: ((String) -> Void)?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        DispatchQueue.main.async { [weak self] in
+            if let self { self.window?.makeFirstResponder(self) }
+        }
+    }
+
+    override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        changed()
+    }
+
+    override func didChangeText() {
+        super.didChangeText()
+        changed()
+    }
+
+    private func changed() {
+        needsDisplay = true
+        onChange?(string)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard string.isEmpty, let font else { return }
+        let padding = textContainerInset.width + (textContainer?.lineFragmentPadding ?? 0)
+        placeholder.draw(in: bounds.insetBy(dx: padding, dy: textContainerInset.height),
+                         withAttributes: [.font: font, .foregroundColor: NSColor.labelColor.withAlphaComponent(0.42)])
+    }
+}
+
 /// The shortcuts a window matches by key position, so they work with a Hangul input source too.
 @MainActor
 enum Keys {

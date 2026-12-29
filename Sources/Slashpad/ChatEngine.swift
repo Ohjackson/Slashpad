@@ -342,7 +342,8 @@ final class ChatEngine {
 
     /// The system prompt and every message, as Ollama wants them.
     func history(of conversation: Conversation, offersTools: Bool = false) -> [OllamaMessage] {
-        var system = [settings.systemPrompt, Self.dateNote(for: now()), offersTools ? Self.toolNote : ""]
+        let prompt = conversation.hasOwnPrompt ? conversation.systemPrompt ?? "" : settings.systemPrompt
+        var system = [prompt, Self.dateNote(for: now()), offersTools ? Self.toolNote : ""]
             .filter { !$0.isEmpty }.joined(separator: "\n\n")
         if let summary = conversation.summary {
             system += "\n\nSummary of the earlier conversation:\n" + summary
@@ -423,6 +424,7 @@ final class ChatEngine {
             var next = Conversation(model: conversation.model)
             next.title = conversation.title
             next.summary = summary
+            next.systemPrompt = store[id]?.systemPrompt
             // Only moves along when the user is still looking at the conversation.
             store.insert(next, select: store.selectedID == id)
         } catch {

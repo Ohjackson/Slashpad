@@ -42,9 +42,10 @@ struct QuickView: View {
 
     private func topBar(_ conversation: Conversation) -> some View {
         HStack(spacing: 8) {
-            Button { model.quickPopover = model.quickPopover == .conversations ? nil : .conversations } label: {
+            Button { model.quickPopover = model.quickPopover == nil ? .conversations : nil } label: {
                 HStack(spacing: 5) {
                     Text(conversation.displayTitle).font(.system(size: 13, weight: .bold)).lineLimit(1)
+                    if conversation.hasOwnPrompt { PromptDot() }
                     Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary)
                 }
                 .frame(height: 26)
@@ -53,7 +54,14 @@ struct QuickView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Conversations"))
             .accessibilityValue(conversation.displayTitle)
-            .popover(isPresented: presented(.conversations), arrowEdge: .bottom) { ConversationList(model: model) }
+            // One popover for both, so that going from the list to the prompt doesn't close and reopen it.
+            .popover(isPresented: presented(.conversations, .prompt), arrowEdge: .bottom) {
+                if model.quickPopover == .prompt {
+                    PromptEditor(model: model, id: conversation.id) { model.quickPopover = nil }.id(conversation.id)
+                } else {
+                    ConversationList(model: model)
+                }
+            }
             Spacer()
             ContextButton(model: model, isPresented: presented(.context))
             IconButton(symbol: "gearshape", label: String(localized: "Settings")) { model.openSettings(.general) }
@@ -65,9 +73,9 @@ struct QuickView: View {
         .background(WindowDragArea())
     }
 
-    private func presented(_ popover: QuickPopover) -> Binding<Bool> {
-        Binding(get: { model.quickPopover == popover },
-                set: { if !$0, model.quickPopover == popover { model.quickPopover = nil } })
+    private func presented(_ popovers: QuickPopover...) -> Binding<Bool> {
+        func isOpen() -> Bool { model.quickPopover.map(popovers.contains) ?? false }
+        return Binding(get: isOpen, set: { if !$0, isOpen() { model.quickPopover = nil } })
     }
 
     private func input(_ conversation: Conversation) -> some View {
@@ -156,6 +164,10 @@ private struct ConversationList: View {
                 Label(String(localized: "New conversation"), systemImage: "square.and.pencil")
                 Spacer()
                 Text(verbatim: "⌘T").foregroundStyle(.secondary)
+            }
+            row(selected: false, action: { model.quickPopover = .prompt }) {
+                Label(String(localized: "This conversation's prompt…"), systemImage: "text.bubble")
+                Spacer()
             }
             let recent = Array(model.store.history.prefix(8))
             if !recent.isEmpty {

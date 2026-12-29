@@ -100,6 +100,7 @@ final class ChatStore {
     func newConversation() -> UUID {
         if let index = conversations.firstIndex(where: \.isEmpty) {
             conversations[index].model = settings.preferredModel
+            conversations[index].systemPrompt = nil
             selectedID = conversations[index].id
         } else {
             let conversation = Conversation(model: settings.preferredModel)

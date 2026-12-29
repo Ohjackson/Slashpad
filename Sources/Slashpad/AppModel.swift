@@ -2,7 +2,7 @@ import AppKit
 import Observation
 
 enum QuickPopover {
-    case conversations, context
+    case conversations, prompt, context
 }
 
 enum SettingsTab: Hashable {

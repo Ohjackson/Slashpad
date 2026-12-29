@@ -26,4 +26,16 @@ final class InputTests: XCTestCase {
         XCTAssertEqual(scaled.pixelsHigh, 392)
         XCTAssertNil(ImageScaling.prepare(Data("not a picture".utf8)))
     }
+
+    @MainActor
+    func testThePromptEditorReportsASyllableBeforeItIsFinished() {
+        let view = PromptNSTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 100))
+        var reported: [String] = []
+        view.onChange = { reported.append($0) }
+        view.setMarkedText("하", selectedRange: NSRange(location: 1, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
+        XCTAssertEqual(reported.last, "하")
+        view.insertText("한", replacementRange: NSRange(location: NSNotFound, length: 0))
+        XCTAssertEqual(reported.last, "한")
+        XCTAssertFalse(view.hasMarkedText())
+    }
 }

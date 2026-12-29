@@ -260,6 +260,51 @@ struct ContextButton: View {
     }
 }
 
+/// Marks a conversation with a system prompt of its own.
+struct PromptDot: View {
+    var body: some View {
+        Circle().fill(Color.accentColor).frame(width: 7, height: 7)
+    }
+}
+
+/// Edits the system prompt of one conversation. Left empty, the one from Settings shows through and is used.
+struct PromptEditor: View {
+    let model: AppModel
+    let id: UUID
+    let close: () -> Void
+
+    var body: some View {
+        let hasOwnPrompt = model.store[id]?.hasOwnPrompt == true
+        VStack(alignment: .leading, spacing: 8) {
+            Text(String(localized: "This conversation's system prompt")).font(.system(size: 13, weight: .semibold))
+            PromptTextView(text: text, placeholder: model.settings.systemPrompt)
+                .frame(height: 120)
+                .background(Theme.field, in: RoundedRectangle(cornerRadius: 6))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.border))
+            Text(hasOwnPrompt ? String(localized: "Used from your next question on.")
+                              : String(localized: "Leave empty to use the default prompt from Settings."))
+                .foregroundStyle(.secondary)
+            HStack {
+                if hasOwnPrompt { Button(String(localized: "Use default")) { text.wrappedValue = "" } }
+                Spacer()
+                Button(String(localized: "Done"), action: close).buttonStyle(.borderedProminent)
+            }
+        }
+        .font(.system(size: 12))
+        .padding(12)
+        .frame(width: 340)
+        .onExitCommand(perform: close)
+        .onDisappear { model.store.save() }
+    }
+
+    /// Kept as typed, so closing the popover any way loses nothing.
+    private var text: Binding<String> {
+        Binding(get: { model.store[id]?.systemPrompt ?? "" },
+                set: { new in model.store.update(id) { $0.systemPrompt = new.isEmpty ? nil : new } })
+    }
+}
+
 struct ContextDetails: View {
     let model: AppModel
 

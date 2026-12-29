@@ -48,6 +48,14 @@
 "Send" = "보내기";
 "Stop" = "중지";
 "Conversations" = "대화 목록";
+"This conversation's prompt…" = "이 대화의 프롬프트…";
+"This conversation's system prompt" = "이 대화의 시스템 프롬프트";
+"Used from your next question on." = "다음 질문부터 적용됩니다.";
+"Leave empty to use the default prompt from Settings." = "비워 두면 설정의 기본 프롬프트를 씁니다.";
+"Use default" = "기본값 사용";
+"Done" = "완료";
+"Custom" = "따로 정함";
+"Default" = "기본값";
 "Conversation" = "대화";
 "Settings" = "설정";
 "Settings…" = "설정…";

@@ -21,6 +21,7 @@ struct DesktopView: View {
 final class DesktopFocus {
     var key = UUID()
     var showsContext = false
+    var showsPrompt = false
 }
 
 private struct Sidebar: View {
@@ -121,6 +122,7 @@ private struct ChatPane: View {
             HStack {
                 Text(conversation.displayTitle).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                 Spacer()
+                promptButton(conversation)
                 ContextButton(model: model, isPresented: $focus.showsContext)
             }
             .padding(.horizontal, 16)
@@ -133,6 +135,17 @@ private struct ChatPane: View {
                 .padding(.bottom, 14)
                 .padding(.top, 6)
         }
+    }
+
+    private func promptButton(_ conversation: Conversation) -> some View {
+        IconButton(symbol: "text.bubble", label: String(localized: "This conversation's system prompt")) { focus.showsPrompt.toggle() }
+            .overlay(alignment: .topTrailing) {
+                if conversation.hasOwnPrompt { PromptDot().padding(2).allowsHitTesting(false) }
+            }
+            .accessibilityValue(conversation.hasOwnPrompt ? String(localized: "Custom") : String(localized: "Default"))
+            .popover(isPresented: $focus.showsPrompt, arrowEdge: .bottom) {
+                PromptEditor(model: model, id: conversation.id) { focus.showsPrompt = false }.id(conversation.id)
+            }
     }
 
     private func transcript(_ conversation: Conversation) -> some View {

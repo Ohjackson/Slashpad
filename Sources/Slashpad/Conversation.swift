@@ -46,12 +46,16 @@ struct Conversation: Codable, Equatable, Identifiable, Sendable {
     var updatedAt = Date()
     /// Carried over from an earlier conversation, and sent with the system prompt.
     var summary: String?
+    /// Used in place of the prompt from Settings. Nil while the conversation follows Settings.
+    var systemPrompt: String?
     var messages: [Message] = []
     /// Tokens of the last request and its answer, as Ollama counted them.
     var tokenCount = 0
 
     /// Empty conversations are neither saved nor listed.
     var isEmpty: Bool { messages.isEmpty && summary == nil }
+
+    var hasOwnPrompt: Bool { !(systemPrompt ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var displayTitle: String { title.isEmpty ? String(localized: "New conversation") : title }
 
