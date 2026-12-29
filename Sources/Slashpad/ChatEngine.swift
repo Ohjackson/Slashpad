@@ -58,6 +58,7 @@ final class ChatEngine {
     @ObservationIgnored var tools: ToolProviding?
     /// Streamed text reaches the screen at most this often (20 times a second).
     @ObservationIgnored var flushInterval: Duration = .milliseconds(50)
+    @ObservationIgnored var now: () -> Date = { Date() }
 
     private var client: OllamaClient { models.client }
 
@@ -341,11 +342,12 @@ final class ChatEngine {
 
     /// The system prompt and every message, as Ollama wants them.
     func history(of conversation: Conversation) -> [OllamaMessage] {
-        var system = settings.systemPrompt
+        var system = [settings.systemPrompt, Self.dateNote(for: now())]
+            .filter { !$0.isEmpty }.joined(separator: "\n\n")
         if let summary = conversation.summary {
             system += "\n\nSummary of the earlier conversation:\n" + summary
         }
-        var messages = system.isEmpty ? [] : [OllamaMessage(role: "system", content: system)]
+        var messages = [OllamaMessage(role: "system", content: system)]
         for message in conversation.messages {
             if message.role == .assistant, message.content.isEmpty, message.toolCalls.isEmpty { continue }
             messages.append(OllamaMessage(
@@ -358,6 +360,31 @@ final class ChatEngine {
                 toolName: message.toolName))
         }
         return messages
+    }
+
+    /// A model doesn't know the date, and small ones slip when counting weekdays, so the days are spelled out.
+    static func dateNote(for date: Date, timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .iso8601) // weeks start on Monday
+        calendar.timeZone = timeZone
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = calendar
+        formatter.timeZone = timeZone
+        func text(_ date: Date, _ format: String) -> String {
+            formatter.dateFormat = format
+            return formatter.string(from: date)
+        }
+        let monday = calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? date
+        func week(_ offset: Int) -> String {
+            (0..<7).compactMap { calendar.date(byAdding: .day, value: offset * 7 + $0, to: monday) }
+                .map { text($0, "EEE yyyy-MM-dd") }.joined(separator: ", ")
+        }
+        return """
+            Today is \(text(date, "EEEE, yyyy-MM-dd")).
+            This week: \(week(0)).
+            Next week: \(week(1)).
+            Take dates for weekdays from these lists.
+            """
     }
 
     // MARK: - Summarizing

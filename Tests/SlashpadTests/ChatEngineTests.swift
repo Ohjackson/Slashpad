@@ -23,6 +23,27 @@ final class ChatEngineTests: XCTestCase {
         XCTAssertEqual(f.ollama.chatRequests[0]["think"], false)
     }
 
+    func testTheModelIsToldTheDate() throws {
+        let seoul = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
+        // Already Wednesday the 30th in Seoul, over the end of a year.
+        let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-29T15:30:00Z"))
+        let note = ChatEngine.dateNote(for: date, timeZone: seoul)
+        XCTAssertTrue(note.contains("Today is Wednesday, 2026-12-30."))
+        XCTAssertTrue(note.contains("This week: Mon 2026-12-28,"))
+        XCTAssertTrue(note.contains("Fri 2027-01-01, Sat 2027-01-02, Sun 2027-01-03."))
+        XCTAssertTrue(note.contains("Next week: Mon 2027-01-04,"))
+        // A week ends on Sunday, not before it.
+        let sunday = try XCTUnwrap(ISO8601DateFormatter().date(from: "2027-01-03T03:00:00Z"))
+        XCTAssertTrue(ChatEngine.dateNote(for: sunday, timeZone: seoul).contains("This week: Mon 2026-12-28,"))
+
+        let f = Fixture()
+        f.engine.now = { date }
+        f.settings.systemPrompt = "" // told even without a prompt
+        let system = try XCTUnwrap(f.engine.history(of: f.store.selected).first)
+        XCTAssertEqual(system.role, "system")
+        XCTAssertTrue(system.content.hasPrefix("Today is "))
+    }
+
     func testReadOnlyToolRunsAndItsResultGoesBackToTheModel() async {
         let f = Fixture()
         f.ollama.ask("look", ["q": "할 일"])
