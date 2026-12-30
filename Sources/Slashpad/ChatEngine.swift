@@ -41,6 +41,11 @@ final class ChatEngine {
         var flushTask: Task<Void, Never>?
         var lastFlush = ContinuousClock.now - .seconds(1)
         var approval: CheckedContinuation<ApprovalDecision?, Never>?
+        let start = ContinuousClock.now
+        /// Time spent waiting for the user to approve tools.
+        var paused: Duration = .zero
+
+        var elapsed: TimeInterval { (ContinuousClock.now - start - paused) / .seconds(1) }
     }
 
     private var runs: [UUID: Run] = [:]
@@ -75,6 +80,11 @@ final class ChatEngine {
 
     func isGenerating(_ id: UUID) -> Bool {
         runs[id] != nil
+    }
+
+    /// Seconds spent on the answer being written, or nil when there is none.
+    func elapsed(_ id: UUID) -> TimeInterval? {
+        runs[id]?.elapsed
     }
 
     /// Sends a question. False when there's nothing to send or an answer is still being written.
@@ -216,6 +226,11 @@ final class ChatEngine {
                 }
                 store.save()
             }
+            store.update(id) { conversation in
+                guard let index = conversation.messages.firstIndex(where: { $0.id == run.messageID }) else { return }
+                conversation.messages[index].model = model
+                conversation.messages[index].duration = run.elapsed
+            }
         } catch {
             guard runs[id] === run else { return }
             flush(id, run)
@@ -290,11 +305,13 @@ final class ChatEngine {
         }
         if ToolPolicy.needsApproval(tool, allowed: settings.allowedTools) {
             setState(.awaitingApproval, of: call.id, in: id)
+            let asked = ContinuousClock.now
             let decision: ApprovalDecision? = await withCheckedContinuation { continuation in
                 run.approval = continuation
                 pendingApprovals[id] = ToolApproval(id: call.id, conversationID: id, serverName: tool.serverName,
                                                     toolName: tool.toolName, arguments: call.arguments)
             }
+            run.paused += .now - asked
             try check(id, run)
             switch decision {
             case .allow:

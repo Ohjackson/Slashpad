@@ -36,6 +36,10 @@ struct Message: Codable, Equatable, Identifiable, Sendable {
     var serverName: String?
     var state: State = .complete
     var createdAt = Date()
+    /// On the last message of an answer: the model that wrote it, and the seconds from the question to
+    /// its end, without the time spent waiting for the user to approve a tool.
+    var model: String?
+    var duration: TimeInterval?
 }
 
 struct Conversation: Codable, Equatable, Identifiable, Sendable {

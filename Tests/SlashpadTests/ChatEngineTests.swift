@@ -110,6 +110,46 @@ final class ChatEngineTests: XCTestCase {
         XCTAssertTrue(ToolPolicy.needsApproval(other, allowed: f.settings.allowedTools))
     }
 
+    func testAnswersKeepTheirModelAndTimeWithoutTheApprovalWait() async throws {
+        let f = Fixture()
+        f.ollama.ask("change")
+        f.ollama.say("바꿨습니다")
+        f.engine.send("change it", in: f.id)
+        XCTAssertNotNil(f.engine.elapsed(f.id))
+        try await eventually("approval") { f.engine.pendingApprovals[f.id] != nil }
+        try await Task.sleep(for: .seconds(2))
+        f.engine.respond(to: try XCTUnwrap(f.engine.pendingApprovals[f.id]), with: .allow)
+        await f.engine.waitUntilIdle(f.id)
+        XCTAssertNil(f.engine.elapsed(f.id))
+        // Only the message that ends the answer carries the time.
+        XCTAssertNil(f.messages[1].duration)
+        let answer = try XCTUnwrap(f.messages.last)
+        XCTAssertEqual(answer.model, "test-model")
+        XCTAssertGreaterThan(try XCTUnwrap(answer.duration), 0)
+        XCTAssertLessThan(try XCTUnwrap(answer.duration), 2)
+        // It is saved with the conversation.
+        f.store.save()
+        f.store.flush()
+        let saved = ChatStore(url: f.url, settings: f.settings)
+        XCTAssertEqual(saved[f.id]?.messages.last?.duration, answer.duration)
+    }
+
+    func testAnswerTimes() {
+        XCTAssertEqual(AnswerTime.text(4.13), "4.1s")
+        XCTAssertEqual(AnswerTime.text(59.96), "1m 0s")
+        XCTAssertEqual(AnswerTime.text(64.6), "1m 5s")
+        XCTAssertEqual(AnswerTime.whole(2.9), "2s")
+    }
+
+    func testMessagesSavedWithoutATimeStillOpen() throws {
+        var old = try XCTUnwrap(try JSONSerialization.jsonObject(with: JSONEncoder().encode(Message(role: .assistant, content: "네"))) as? [String: Any])
+        old["model"] = nil
+        old["duration"] = nil
+        let message = try JSONDecoder().decode(Message.self, from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertNil(message.duration)
+        XCTAssertEqual(message.content, "네")
+    }
+
     func testStopKeepsThePartialAnswer() async throws {
         let f = Fixture()
         f.ollama.add(.init(chunks: [FakeOllama.line(content: "부분 "), FakeOllama.line(content: "답변")], hangs: true))

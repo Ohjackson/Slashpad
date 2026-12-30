@@ -142,7 +142,7 @@ struct QuickView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if !question.images.isEmpty { ImageStrip(images: question.images) }
             }
-            ForEach(turn.replies) { ReplyView(message: $0).equatable() }
+            ForEach(turn.replies) { ReplyView(message: $0, modelName: $0.model.map(model.models.shortName)).equatable() }
         }
     }
 }

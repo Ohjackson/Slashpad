@@ -24,10 +24,12 @@ struct Turn: Identifiable, Equatable {
 /// One answer: the tools it used, then its text. Redrawn only when the message changes.
 struct ReplyView: View, Equatable {
     let message: Message
+    /// The short name of the model that wrote it.
+    let modelName: String?
     @State private var expanded: Set<UUID> = []
 
     nonisolated static func == (lhs: ReplyView, rhs: ReplyView) -> Bool {
-        lhs.message == rhs.message
+        lhs.message == rhs.message && lhs.modelName == rhs.modelName
     }
 
     var body: some View {
@@ -43,8 +45,28 @@ struct ReplyView: View, Equatable {
             if message.state == .stopped {
                 Text(String(localized: "Stopped")).font(.system(size: 11)).foregroundStyle(.secondary)
             }
+            if let duration = message.duration {
+                Text(verbatim: [modelName, AnswerTime.text(duration)].compactMap { $0 }.joined(separator: " · "))
+                    .font(.system(size: 11))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+enum AnswerTime {
+    /// "4.1s", or "1m 5s" from a minute on.
+    static func text(_ seconds: TimeInterval) -> String {
+        let tenths = (seconds * 10).rounded() / 10
+        return tenths < 60 ? String(localized: "\(String(format: "%.1f", tenths))s") : whole(seconds.rounded())
+    }
+
+    /// Whole seconds, for a clock that is still running.
+    static func whole(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds)
+        return total < 60 ? String(localized: "\(total)s") : String(localized: "\(total / 60)m \(total % 60)s")
     }
 }
 
@@ -169,11 +191,18 @@ struct FailureRow: View {
 /// Shown until the first text of an answer arrives, and while summarizing.
 struct WorkingRow: View {
     let text: String
+    /// Seconds so far, shown from the first full second on.
+    var elapsed: () -> TimeInterval? = { nil }
 
     var body: some View {
         HStack(spacing: 7) {
             ProgressView().controlSize(.small)
-            Text(text).font(.system(size: 12)).foregroundStyle(.secondary)
+            TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+                Text(verbatim: [text, elapsed().flatMap { $0 < 1 ? nil : AnswerTime.whole($0) }].compactMap { $0 }.joined(separator: " "))
+                    .font(.system(size: 12))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -192,7 +221,7 @@ struct ConversationStatus: View {
                 WorkingRow(text: String(localized: "Summarizing…"))
             } else if engine.isGenerating(conversation.id), waiting(conversation) {
                 WorkingRow(text: model.models.status(of: conversation.model) == .loading
-                    ? String(localized: "Loading the model…") : String(localized: "Thinking…"))
+                    ? String(localized: "Loading the model…") : String(localized: "Thinking…")) { engine.elapsed(conversation.id) }
             }
             if let failure = engine.failures[conversation.id] {
                 FailureRow(model: model, conversationID: conversation.id, failure: failure)

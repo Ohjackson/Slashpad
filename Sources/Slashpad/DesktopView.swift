@@ -156,7 +156,7 @@ private struct ChatPane: View {
                     if let summary = conversation.summary { SummaryNote(summary: summary) }
                     ForEach(turns) { turn in
                         if let question = turn.question { QuestionBubble(message: question) }
-                        ForEach(turn.replies) { ReplyView(message: $0).equatable() }
+                        ForEach(turn.replies) { ReplyView(message: $0, modelName: $0.model.map(model.models.shortName)).equatable() }
                     }
                     ConversationStatus(model: model)
                 }

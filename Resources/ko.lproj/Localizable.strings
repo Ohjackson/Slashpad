@@ -109,6 +109,9 @@
 /* Answers */
 "Thinking…" = "생각하는 중…";
 "Loading the model…" = "모델을 불러오는 중…";
+"%@s" = "%@초";
+"%llds" = "%lld초";
+"%lldm %llds" = "%lld분 %lld초";
 "Summarizing…" = "요약하는 중…";
 "Continued from a summary of the earlier conversation" = "이전 대화의 요약에서 이어지는 대화";
 "Context used" = "컨텍스트 사용량";
